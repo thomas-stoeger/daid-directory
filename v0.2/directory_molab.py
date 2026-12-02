@@ -71,8 +71,8 @@ async def _(Path, io, mo, os, pl, sys):
 
     async def _table(name, scan, read):
         """A local file; else the URL, fetched by polars on a server and by pyfetch in the browser."""
-        if (local := _local(name)) is not None:
-            return read(local)
+        if (local := _local(name)) is not None:  # bytes, since some browser file systems cannot be mapped
+            return read(io.BytesIO(local.read_bytes()))
         if sys.platform != "emscripten":
             return scan(BASE_URL + name).collect()
         from pyodide.http import pyfetch  # in the browser: no sockets
