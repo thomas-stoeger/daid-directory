@@ -1,0 +1,107 @@
+id,name,list,vendor,kind,released,vocabulary_version
+generative_ai,generative AI (unspecified),generic,,,2018,2026.11.27
+generative_model,generative model (unspecified),generic,,,2014,2026.11.27
+llm,LLM (unspecified),generic,,,2018,2026.11.27
+ai_chatbot,AI chatbot (unspecified),generic,,,2016,2026.11.27
+ai_writing_tool,AI writing / language tool (unspecified),generic,,,2016,2026.11.27
+ai_tool_generic,"AI tool (unspecified, not necessarily generative)",generic,,generic,2016,2026.11.27
+foundation_model,foundation model (unspecified),generic,,,2021,2026.11.27
+generative_ai_non_english,generative AI (non-English term),generic,,,2018,2026.11.27
+chatgpt,ChatGPT,tools,OpenAI,chatbot,2022-11,2026.11.27
+gpt5,GPT-5,tools,OpenAI,model,2025-08,2026.11.27
+gpt4o,GPT-4o,tools,OpenAI,model,2024-05,2026.11.27
+gpt4,GPT-4,tools,OpenAI,model,2023-03,2026.11.27
+gpt35,GPT-3.5,tools,OpenAI,model,2022-03,2026.11.27
+gpt3,GPT-3,tools,OpenAI,model,2020-06,2026.11.27
+gpt2,GPT-2,tools,OpenAI,model,2019-02,2026.11.27
+gpt_oss,gpt-oss,tools,OpenAI,model,2025-08,2026.11.27
+openai_o_series,OpenAI o-series (o1/o3/o4),tools,OpenAI,model,2024-09,2026.11.27
+gpt_generic,GPT (unspecified version),tools,OpenAI,model,2018-06,2026.11.27
+openai_deep_research,OpenAI Deep Research,tools,OpenAI,research_assistant,2025-02,2026.11.27
+dalle,DALL-E,tools,OpenAI,image,2021-01,2026.11.27
+gpt_image,GPT Image,tools,OpenAI,image,2025-03,2026.11.27
+sora,Sora,tools,OpenAI,video,2024-12,2026.11.27
+whisper,Whisper (OpenAI),tools,OpenAI,audio,2022-09,2026.11.27
+openai_codex,OpenAI Codex,tools,OpenAI,code_assistant,2021-08,2026.11.27
+openai_generic,OpenAI (model unspecified),tools,OpenAI,vendor,2018,2026.11.27
+claude_code,Claude Code,tools,Anthropic,code_assistant,2025-02,2026.11.27
+claude,Claude,tools,Anthropic,chatbot,2023-03,2026.11.27
+gemini,Gemini,tools,Google,chatbot,2023-12,2026.11.27
+bard,Bard,tools,Google,chatbot,2023-03,2026.11.27
+palm,PaLM / Med-PaLM,tools,Google,model,2022-04,2026.11.27
+gemma,Gemma,tools,Google,model,2024-02,2026.11.27
+notebooklm,NotebookLM,tools,Google,research_assistant,2023-07,2026.11.27
+imagen,Imagen,tools,Google,image,2022-05,2026.11.27
+nano_banana,Nano Banana (Gemini image),tools,Google,image,2025-08,2026.11.27
+veo,Veo,tools,Google,video,2024-05,2026.11.27
+github_copilot,GitHub Copilot,tools,Microsoft/GitHub,code_assistant,2021-06,2026.11.27
+microsoft_copilot,Microsoft Copilot / Bing Chat,tools,Microsoft,chatbot,2023-02,2026.11.27
+bing_image_creator,Bing Image Creator / Microsoft Designer,tools,Microsoft,image,2023-03,2026.11.27
+llama,Llama,tools,Meta,model,2023-02,2026.11.27
+meta_ai,Meta AI,tools,Meta,chatbot,2023-09,2026.11.27
+galactica,Galactica,tools,Meta,domain_model,2022-11,2026.11.27
+grok,Grok,tools,xAI,chatbot,2023-11,2026.11.27
+mistral,Mistral / Le Chat,tools,Mistral AI,model,2023-09,2026.11.27
+perplexity,Perplexity,tools,Perplexity AI,research_assistant,2022-12,2026.11.27
+huggingchat,HuggingChat,tools,Hugging Face,chatbot,2023-04,2026.11.27
+cohere,Cohere Command,tools,Cohere,model,2022-11,2026.11.27
+poe,Poe,tools,Quora,chatbot,2022-12,2026.11.27
+jasper,Jasper AI,tools,Jasper,writing_assistant,2021,2026.11.27
+copy_ai,Copy.ai,tools,Copy.ai,writing_assistant,2020,2026.11.27
+deepseek,DeepSeek,tools,DeepSeek,chatbot,2023-11,2026.11.27
+qwen,Qwen / Tongyi Qianwen,tools,Alibaba,model,2023-04,2026.11.27
+ernie_bot,ERNIE Bot / Wenxin Yiyan,tools,Baidu,chatbot,2023-03,2026.11.27
+kimi,Kimi,tools,Moonshot AI,chatbot,2023-10,2026.11.27
+doubao,Doubao,tools,ByteDance,chatbot,2023-08,2026.11.27
+chatglm,ChatGLM / GLM-4,tools,Zhipu AI,model,2023-03,2026.11.27
+spark_iflytek,iFlytek Spark,tools,iFlytek,chatbot,2023-05,2026.11.27
+hunyuan,Hunyuan,tools,Tencent,model,2023-09,2026.11.27
+baichuan,Baichuan,tools,Baichuan AI,model,2023-06,2026.11.27
+minimax,MiniMax,tools,MiniMax,model,2023,2026.11.27
+grammarly,Grammarly,tools,Grammarly,writing_assistant,2009,2026.11.27
+quillbot,QuillBot,tools,QuillBot (Learneo),writing_assistant,2017,2026.11.27
+wordtune,Wordtune,tools,AI21 Labs,writing_assistant,2020-10,2026.11.27
+paperpal,Paperpal,tools,Cactus,writing_assistant,2021,2026.11.27
+writefull,Writefull,tools,Writefull,writing_assistant,2016,2026.11.27
+trinka,Trinka,tools,Crimson,writing_assistant,2020,2026.11.27
+wordvice,Wordvice AI,tools,Wordvice,writing_assistant,2023,2026.11.27
+jenni,Jenni AI,tools,Jenni,writing_assistant,2022,2026.11.27
+curie_aje,Curie (AJE / Springer Nature),tools,Springer Nature,writing_assistant,2023,2026.11.27
+prowritingaid,ProWritingAid,tools,ProWritingAid,writing_assistant,2012,2026.11.27
+languagetool,LanguageTool,tools,LanguageTooler,writing_assistant,2005,2026.11.27
+hemingway,Hemingway Editor,tools,Hemingway,writing_assistant,2013,2026.11.27
+microsoft_editor,Microsoft Editor,tools,Microsoft,writing_assistant,2020,2026.11.27
+deepl,DeepL,tools,DeepL,translation,2017-08,2026.11.27
+google_translate,Google Translate,tools,Google,translation,2006,2026.11.27
+notion_ai,Notion AI,tools,Notion,productivity,2023-02,2026.11.27
+elicit,Elicit,tools,Elicit (Ought),research_assistant,2021,2026.11.27
+consensus,Consensus,tools,Consensus,research_assistant,2022,2026.11.27
+scispace,SciSpace,tools,SciSpace (Typeset),research_assistant,2022,2026.11.27
+scite,scite / Scite Assistant,tools,scite (Research Solutions),research_assistant,2018,2026.11.27
+researchrabbit,ResearchRabbit,tools,ResearchRabbit,research_assistant,2021,2026.11.27
+scholarcy,Scholarcy,tools,Scholarcy,research_assistant,2019,2026.11.27
+chatpdf,ChatPDF / Humata,tools,various,research_assistant,2023,2026.11.27
+iris_ai,Iris.ai,tools,Iris.ai,research_assistant,2016,2026.11.27
+undermind,Undermind,tools,Undermind,research_assistant,2024,2026.11.27
+paperguide,Paperguide,tools,Paperguide,research_assistant,2023,2026.11.27
+openevidence,OpenEvidence,tools,OpenEvidence,research_assistant,2023,2026.11.27
+scholar_gpt,Scholar GPT / ScholarAI,tools,various,research_assistant,2023,2026.11.27
+cursor,Cursor,tools,Anysphere,code_assistant,2023-03,2026.11.27
+windsurf,Windsurf / Codeium,tools,Codeium,code_assistant,2022-10,2026.11.27
+tabnine,Tabnine,tools,Tabnine,code_assistant,2018,2026.11.27
+amazon_q,Amazon CodeWhisperer / Q,tools,Amazon,code_assistant,2022-06,2026.11.27
+gemini_code_assist,Gemini Code Assist,tools,Google,code_assistant,2024-04,2026.11.27
+midjourney,Midjourney,tools,Midjourney,image,2022-07,2026.11.27
+stable_diffusion,Stable Diffusion,tools,Stability AI,image,2022-08,2026.11.27
+adobe_firefly,Adobe Firefly,tools,Adobe,image,2023-03,2026.11.27
+ideogram,Ideogram,tools,Ideogram,image,2023-08,2026.11.27
+leonardo_ai,Leonardo.Ai,tools,Leonardo,image,2022-12,2026.11.27
+flux,FLUX (Black Forest Labs),tools,Black Forest Labs,image,2024-08,2026.11.27
+canva_ai,Canva (Magic Studio),tools,Canva,image,2022-12,2026.11.27
+craiyon,Craiyon / NightCafe,tools,various,image,2022-06,2026.11.27
+runway,Runway,tools,Runway,video,2023-03,2026.11.27
+synthesia,Synthesia / HeyGen,tools,various,video,2017,2026.11.27
+elevenlabs,ElevenLabs,tools,ElevenLabs,audio,2023-01,2026.11.27
+otter_ai,Otter.ai,tools,Otter.ai,audio,2018,2026.11.27
+biogpt,BioGPT / BioMedLM,tools,Microsoft / Stanford,domain_model,2022-09,2026.11.27
+open_models_misc,other open-weight LLM (Vicuna/Falcon/BLOOM/OLMo/Dolly),tools,various,model,2023,2026.11.27

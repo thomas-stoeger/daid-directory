@@ -79,3 +79,15 @@
 | `facet` | tool / model / model_string / vendor / task / responsibility / oversight / prompts / extent / date / template / tool_not_used |
 | `value` | normalized value |
 | `evidence` | exact text span that produced the value (redacted unless the license permits) |
+
+## tools
+
+| column | description |
+|---|---|
+| `id` | vocabulary id, as used in `tools_used`, `tools_not_used`, `tools_research` and `terms` |
+| `name` | name to display |
+| `list` | generic (AI named without a product) or tools (a named product or model) |
+| `vendor` | company or project behind the tool |
+| `kind` | kind of tool (chatbot, writing assistant, image generator, …) |
+| `released` | month of public release (used to flag anachronisms) |
+| `vocabulary_version` | version of the list of search terms and tool names |

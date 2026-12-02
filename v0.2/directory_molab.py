@@ -3,17 +3,18 @@
 # dependencies = [
 #     "marimo>=0.23",
 #     "plotly>=6",
-#     "polars>=1.30",
-#     "pyyaml>=6",
+#     "polars>=1.0",
 # ]
 # ///
 """Directory of GenAI disclosures (DAID), release v0.2: the notebook to share.
 
 Runs on molab (https://molab.marimo.io) or in any marimo, without the daid package. It reads the
 public, license-redacted files written by ``daid export`` (release/<run>/data and provenance):
-``disclosures.parquet``, ``denominators.csv``, ``denominators_publishers.csv``, ``vocabulary.yaml``.
+``disclosures.parquet``, ``denominators.csv``, ``denominators_publishers.csv``, ``tools.csv``.
 They are taken from the folder named by the environment variable DAID_DATA, else from the
-notebook's folder, else from the public copy at BASE_URL.
+notebook's folder, else from the public copy at BASE_URL: on a server polars fetches the URL with
+its own reader; in the browser (WebAssembly, molab's ``/wasm`` link) Pyodide's ``pyfetch`` gets the
+bytes, since sockets are not available there.
 
 Statement text is shown only where the article's license permits sharing an excerpt. The release
 already leaves it out elsewhere; this notebook checks ``text_shareable`` again.
@@ -29,47 +30,68 @@ app = marimo.App(width="medium", app_title="Directory of GenAI disclosures")
 
 @app.cell
 def _():
-    import html
-    import io
-    import os
-    import urllib.request
-    from pathlib import Path
-
     import marimo as mo
-    import plotly.graph_objects as go
-    import polars as pl
-    import yaml
 
-    return Path, go, html, io, mo, os, pl, urllib, yaml
+    return (mo,)
 
 
 @app.cell
-def _(Path, io, mo, os, pl, urllib, yaml):
+def _():
+    import html
+    import io
+    import os
+    import sys
+    from pathlib import Path
+
+    import plotly.graph_objects as go
+    import polars as pl
+
+    return Path, go, html, io, os, pl, sys
+
+
+@app.cell
+async def _(Path, io, mo, os, pl, sys):
     BASE_URL = "https://raw.githubusercontent.com/thomas-stoeger/daid-directory/main/v0.2/"
     SNAPSHOT = "12 June 2026"
 
-    def _read(name):
-        for folder in (os.environ.get("DAID_DATA"), mo.notebook_dir()):
+    def _folders():
+        yield os.environ.get("DAID_DATA")
+        try:
+            yield mo.notebook_dir()
+        except Exception:  # noqa: BLE001 - no notebook folder in some browser runtimes
+            yield None
+
+    def _local(name):
+        for folder in _folders():
             if folder and (Path(folder) / name).exists():
-                return (Path(folder) / name).read_bytes()
-        with urllib.request.urlopen(BASE_URL + name, timeout=180) as response:
-            return response.read()
+                return Path(folder) / name
+        return None
+
+    async def _table(name, scan, read):
+        """A local file; else the URL, fetched by polars on a server and by pyfetch in the browser."""
+        if (local := _local(name)) is not None:
+            return read(local)
+        if sys.platform != "emscripten":
+            return scan(BASE_URL + name).collect()
+        from pyodide.http import pyfetch  # in the browser: no sockets
+
+        response = await pyfetch(BASE_URL + name)
+        if not response.ok:
+            raise OSError(f"HTTP {response.status} for {name}")
+        return read(io.BytesIO(await response.bytes()))
 
     try:
-        disc = pl.read_parquet(io.BytesIO(_read("disclosures.parquet")))
-        den = pl.read_csv(io.BytesIO(_read("denominators.csv")))
-        den_pub = pl.read_csv(io.BytesIO(_read("denominators_publishers.csv")))
-        _vocabulary = yaml.safe_load(_read("vocabulary.yaml"))
+        disc = await _table("disclosures.parquet", pl.scan_parquet, pl.read_parquet)
+        den = await _table("denominators.csv", pl.scan_csv, pl.read_csv)
+        den_pub = await _table("denominators_publishers.csv", pl.scan_csv, pl.read_csv)
+        _tools = await _table("tools.csv", pl.scan_csv, pl.read_csv)
     except Exception as _error:  # noqa: BLE001 - shown to the reader instead of a traceback
         mo.stop(True, mo.callout(mo.md(
             f"The data could not be loaded ({type(_error).__name__}: {_error}). "
             f"They are expected at {BASE_URL}."), kind="danger"))
 
-    TOOL_NAMES = {
-        t["id"]: t.get("name", t["id"])
-        for _key in ("generic", "tools") for t in _vocabulary.get(_key) or []
-    }
-    VOCABULARY_VERSION = str(_vocabulary.get("version", "?"))
+    TOOL_NAMES = dict(zip(_tools["id"].to_list(), _tools["name"].to_list()))
+    VOCABULARY_VERSION = str(_tools["vocabulary_version"][0])
     disc = disc.with_columns(
         pl.when(pl.col("text_shareable")).then(pl.col(_c)).otherwise(pl.lit(None, pl.String))
         .alias(_c) for _c in ("primary_statement", "disclosure_text")

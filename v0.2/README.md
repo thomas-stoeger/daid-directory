@@ -10,6 +10,7 @@ whose full text states that generative AI was used, or that it was not. 171,359 
 * `denominators.csv` — articles and entries by year, collection and kind of article.
 * `denominators_publishers.csv` — the same by year and publisher, where a publisher is counted with
   its imprints and the publishers it owns.
+* `tools.csv` — the names behind the tool ids in `disclosures.parquet`.
 * `vocabulary.yaml` — the search terms and tool names (version 2026.11.27).
 
 The statements were found and classified by a program with fixed rules; the results have not yet
