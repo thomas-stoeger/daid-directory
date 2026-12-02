@@ -1,0 +1,800 @@
+# DAID controlled vocabulary — GenAI terms and named tools.
+#
+# This file is DATA: reviewed by humans, versioned in git, and compiled by
+# daid.detect.vocab. Changing it changes the rules hash recorded with every
+# derived row, so results stay traceable to the exact vocabulary used.
+#
+# Fields
+#   id          stable identifier (used in output tables)
+#   name        canonical display name
+#   vendor      developer / provider (null for generic terms)
+#   kind        generic | chatbot | model | writing_assistant | translation |
+#               research_assistant | code_assistant | image | video | audio |
+#               productivity | domain_model | vendor (a bare company reference)
+#   generative  true = generative AI; false = AI-assisted but not generative
+#               (classic grammar checkers, neural MT) — authors still disclose
+#               these in AI statements, so they are tracked but separable
+#   patterns          unambiguous regexes — a match alone is a GenAI reference
+#   context_patterns  forms that are also ordinary words/names/acronyms; a match
+#                     counts only with an AI-context cue elsewhere in the same
+#                     sentence, another GenAI reference, or inside a recognized
+#                     AI-statement section
+#               (all regexes are case-insensitive Python; ALWAYS word-boundary anchored)
+#   released    earliest public availability (YYYY or YYYY-MM). A mention in an
+#               article published BEFORE this year is flagged `anachronistic`
+#               (a cheap precision control: likely a different sense).
+#   declaration_only  generic AI phrases that count only in declaration locations
+#               (AI statement, acknowledgments, other declarations) or in a
+#               manuscript-scoped, self-referencing sentence
+#   usage_frame true for product names commonly written bare in disclosures
+#               ("we used Claude to…"): a usage frame + writing-task word then
+#               counts as AI context. Not set for names that are also common
+#               software/words (GEMMA, Cursor, Codex, Whisper, Curie, …).
+#   notes       provenance / known false-positive senses
+#
+# Provenance: v0.1 terms (grounded in sampled PMC statements) + web research
+# 2026-11-27 (model release timelines, writing/research assistant roundups,
+# publisher AI-disclosure guidance). See docs/vocabulary.md.
+
+version: 2026.11.27
+
+generic:
+  - id: generative_ai
+    name: generative AI (unspecified)
+    patterns:
+      - '\bgenerative\s+a\.?\s?i\b'
+      - '\bgenerative\s+artificial\s+intelligence\b'
+      - '\bgen[- ]?ai\b'
+      - '\baigc\b'                       # AI-generated content (common in Chinese-authored papers)
+      - '\bgenerative\s+pre-?trained\s+transformers?\b'
+      - '\bgenerative\s+language\s+models?\b'
+    released: 2018
+  - id: generative_model
+    name: generative model (unspecified)
+    context_patterns: ['\bgenerative\s+(?:models?|tools?|technolog(?:y|ies)|systems?)\b']
+    released: 2014
+    notes: 'Also statistics/neuroscience ("a generative model of the data", GANs/VAEs) — context-gated.'
+  - id: llm
+    name: LLM (unspecified)
+    patterns:
+      - '\blarge[- ]language[- ]models?\b'
+      - '\bmulti-?modal\s+large\s+language\s+models?\b'
+      - '\bm?llms?\b'
+    released: 2018
+    notes: >-
+      "LLM" also = Master of Laws and author initials in PLOS contribution lists
+      ("Analyzed the data: DFJ LLM BT"); the statement classifier requires a use
+      cue / declaration context, and contribution lists are handled by section class.
+  - id: ai_chatbot
+    name: AI chatbot (unspecified)
+    patterns: ['\b(?:ai|a\.i\.|artificial[- ]intelligence)[- ](?:powered\s+)?chat\s?bots?\b', '\bconversational\s+a\.?i\b']
+    context_patterns: ['\bchat\s?bots?\b']
+    released: 2016
+  - id: ai_writing_tool
+    name: AI writing / language tool (unspecified)
+    patterns:
+      - '\bai[- ](?:based\s+|powered\s+|driven\s+)?(?:writing|language|editing|paraphrasing|translation|grammar)\s+(?:tools?|assistants?|software|services?|technolog(?:y|ies)|models?)\b'
+      - '\bai[- ]assisted\s+(?:technolog(?:y|ies)|tools?|writing|editing|language|copy-?editing)\b'
+      - '\bai[- ]generated\s+(?:text|content|images?|figures?|illustrations?)\b'
+      - '\bai\s+(?:language\s+)?tools?\b'
+      - '\bai\s+(?:writing\s+)?assistants?\b'
+      - '\btext[- ]to[- ]image\b'
+      - '\bnatural\s+language\s+generation\b'
+    released: 2016
+  - id: ai_tool_generic
+    name: AI tool (unspecified, not necessarily generative)
+    kind: generic
+    generative: partial
+    declaration_only: true
+    patterns:
+      - '\bartificial[- ]intelligence\s*(?:\(ai\)\s*)?[- ]?(?:based\s+|powered\s+|driven\s+|assisted\s+)?(?:tools?|technolog(?:y|ies)|assistants?|software|programs?|models?|systems?|chatbots?|platforms?|applications?|services?)\b'
+      - '\b(?:artificial[- ]intelligence(?:\s*\(ai\))?|ai\)?)\s*[-‑–]\s*assisted\b'
+      - '\bai[- ](?:based|powered|driven|enabled)\s+(?:writing\s+|language\s+|editing\s+|translation\s+)?(?:tools?|technolog(?:y|ies)|assistants?|software|programs?|platforms?|applications?|services?)\b'
+      - '\bai\s+(?:technolog(?:y|ies)|software|programs?|assistance|platforms?|applications?)\b'
+    released: 2016
+    notes: >-
+      Counts only inside declarations (AI statement, acknowledgments, other declarations)
+      or with manuscript scope + self-reference: "artificial intelligence tools were used
+      to improve the readability". In body text these phrases are mostly classical AI.
+  - id: foundation_model
+    name: foundation model (unspecified)
+    context_patterns: ['\bfoundation\s+models?\b']
+    released: 2021
+    notes: '"Foundation Model of Anatomy", "Crohn''s and Colitis Foundation model" — context-gated.'
+  - id: generative_ai_non_english
+    name: generative AI (non-English term)
+    patterns:
+      - '\binteligencia\s+artificial\s+generativa\b'
+      - '\bintelig[eê]ncia\s+artificial\s+generativa\b'
+      - '\bintelligence\s+artificielle\s+g[eé]n[eé]rative\b'
+      - '\bgenerative[nr]?\s+k(?:ü|ue)nstliche[nr]?\s+intelligenz\b'
+      - '\bgrandes?\s+modelos?\s+de\s+lenguaje\b'
+      - '\bgrandes?\s+mod[eè]les?\s+de\s+langage\b'
+    released: 2018
+
+tools:
+  # ---------------------------------------------------------------- OpenAI
+  - id: chatgpt
+    name: ChatGPT
+    vendor: OpenAI
+    kind: chatbot
+    patterns: ['\bchat[\s-]?gpt(?:[-‑ ]?\d(?:\.\d)?o?|[-‑ ]?plus|[-‑ ]?pro)?\b', '\bchat[\s-]?gtp(?:[-‑ ]?\d(?:\.\d)?o?)?\b', '\bopenai\s+chat\b']
+    released: 2022-11
+  - id: gpt5
+    name: GPT-5
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]?5(?:\.\d+)?(?:[-‑ ]?(?:mini|nano|pro|thinking|codex))?\b']
+    released: 2025-08
+    notes: 'Requires a separator or none ("GPT-5", "GPT5"); "SGPT 53" (liver enzyme) excluded by \b.'
+  - id: gpt4o
+    name: GPT-4o
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]?4o(?:[-‑ ]?mini)?\b', '\bgpt[-‑ ]?4\.1(?:[-‑ ]?(?:mini|nano))?\b', '\bgpt[-‑ ]?4\.5\b']
+    released: 2024-05
+  - id: gpt4
+    name: GPT-4
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]?4(?:[-‑ ]?(?:turbo|v|vision|32k))?\b']
+    released: 2023-03
+    notes: '"ANGPT4" (angiopoietin-like 4) excluded by \b.'
+  - id: gpt35
+    name: GPT-3.5
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]?3\.5(?:[-‑ ]?turbo)?\b', '\btext-davinci-00\d\b']
+    released: 2022-03
+  - id: gpt3
+    name: GPT-3
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]?3\b']
+    released: 2020-06
+  - id: gpt2
+    name: GPT-2
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]?2\b']
+    released: 2019-02
+  - id: gpt_oss
+    name: gpt-oss
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bgpt[-‑ ]oss(?:[-‑ ]?\d+b)?\b']
+    released: 2025-08
+  - id: openai_o_series
+    name: OpenAI o-series (o1/o3/o4)
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bopenai\s+o[134](?:[-‑ ](?:mini|pro|preview|high))?\b']
+    context_patterns: ['\bo1-preview\b', '\bo1-mini\b', '\bo3-mini\b', '\bo4-mini\b', '\bo[13]-pro\b']
+    released: 2024-09
+    notes: 'Bare "o3"/"O3" is ozone — only hyphenated variants or "OpenAI o3" are matched.'
+  - id: gpt_generic
+    name: GPT (unspecified version)
+    vendor: OpenAI
+    kind: model
+    patterns: ['\bcustom\s+gpts?\b', '\bopenai\s+gpt\b']
+    context_patterns: ['\bgpts?\b(?![-‑ ]?\d)']
+    released: 2018-06
+    notes: '"GPT" is also glutamic-pyruvic transaminase (= ALT) in clinical text — context-gated.'
+  - id: openai_deep_research
+    name: OpenAI Deep Research
+    vendor: OpenAI
+    kind: research_assistant
+    patterns: ['\b(?:chatgpt|openai)\s+deep\s+research\b']
+    released: 2025-02
+  - id: dalle
+    name: DALL-E
+    vendor: OpenAI
+    kind: image
+    patterns: ['\bdall[·‐‑‒–\-]e(?:\s?[23])?\b(?!\w)', '\bdall\s?e\s?[23]\b']
+    context_patterns: ['\bdalle\b']
+    released: 2021-01
+    notes: 'Separator optional ("DALLE") but context-gated: surnames Dalley/Dallery excluded by \b, "dall e" rare.'
+  - id: gpt_image
+    name: GPT Image
+    vendor: OpenAI
+    kind: image
+    patterns: ['\bgpt[-‑ ]image(?:[-‑ ]\d(?:\.\d)?)?\b']
+    released: 2025-03
+  - id: sora
+    name: Sora
+    vendor: OpenAI
+    kind: video
+    patterns: ['\bopenai\s+sora\b', '\bsora\s+2\b']
+    context_patterns: ['\bsora\b']
+    released: 2024-12
+  - id: whisper
+    name: Whisper (OpenAI)
+    vendor: OpenAI
+    kind: audio
+    generative: false
+    patterns: ['\bopenai\s+whisper\b', '\bwhisper[-‑ ](?:large|medium|small|base|tiny)(?:[-‑ ]v\d)?\b']
+    context_patterns: ['\bwhisper\b']
+    released: 2022-09
+    notes: 'Speech-to-text; "whisper" is also ordinary speech/voice research.'
+  - id: openai_codex
+    name: OpenAI Codex
+    vendor: OpenAI
+    kind: code_assistant
+    patterns: ['\bopenai\s+codex\b', '\bcodex\s+cli\b']
+    context_patterns: ['\bcodex\b']
+    released: 2021-08
+    notes: '"codex" also = manuscript book / Codex Alimentarius / CODEX multiplexed imaging.'
+  - id: openai_generic
+    name: OpenAI (model unspecified)
+    vendor: OpenAI
+    kind: vendor
+    patterns: ['\bopen\s?ai\b(?!re)']
+    released: 2018
+    notes: '\b + (?!re) excludes "OpenAIRE".'
+
+  # ------------------------------------------------------------- Anthropic
+  - id: claude_code
+    name: Claude Code
+    vendor: Anthropic
+    kind: code_assistant
+    patterns: ['\bclaude\s+code\b']
+    released: 2025-02
+  - id: claude
+    name: Claude
+    vendor: Anthropic
+    kind: chatbot
+    patterns: ['\bclaude(?:[-‑ ](?:\d(?:\.\d)?|instant|opus|sonnet|haiku))+\b', '\bclaude\.ai\b', '\banthropic(?:\x27s)?\s+claude\b', '\bclaude\s+\(anthropic']
+    context_patterns: ['\bclaude\b', '\banthropic\b']
+    usage_frame: true
+    released: 2023-03
+    notes: 'Person name (Claude Bernard, Claude Monet); "anthropic principle".'
+
+  # ---------------------------------------------------------------- Google
+  - id: gemini
+    name: Gemini
+    vendor: Google
+    kind: chatbot
+    patterns: ['\bgoogle\s+gemini\b', '\bgemini(?:[-‑ ](?:\d(?:\.\d)?|pro|ultra|flash|nano|advanced|deep\s+think))+\b', '\bgemini\s+\(google']
+    context_patterns: ['\bgemini\b']
+    usage_frame: true
+    released: 2023-12
+    notes: 'Constellation, Gemini surgical/clinical products, GEMINI trials/consortia.'
+  - id: bard
+    name: Bard
+    vendor: Google
+    kind: chatbot
+    patterns: ['\bgoogle\s+bard\b', '\bbard\s+\(google']
+    context_patterns: ['\bbard\b']
+    usage_frame: true
+    released: 2023-03
+  - id: palm
+    name: PaLM / Med-PaLM
+    vendor: Google
+    kind: model
+    patterns: ['\bmed[-‑ ]?palm(?:[-‑ ]?\d)?\b', '\bpalm[-‑ ]?2\b(?!\s*cells)']
+    context_patterns: ['\bpalm\b']
+    released: 2022-04
+    notes: 'Anatomical palm, palm oil, palm trees, PALM (photo-activated localization microscopy).'
+  - id: gemma
+    name: Gemma
+    vendor: Google
+    kind: model
+    context_patterns: ['\bgemma(?:[-‑ ]?\d(?:\.\d)?)?(?:[-‑ ]\d+b)?\b']
+    released: 2024-02
+  - id: notebooklm
+    name: NotebookLM
+    vendor: Google
+    kind: research_assistant
+    patterns: ['\bnotebook\s?lm\b', '\bgemini\s+notebook\b']
+    released: 2023-07
+  - id: imagen
+    name: Imagen
+    vendor: Google
+    kind: image
+    patterns: ['\bimagen[-‑ ]?[234]\b', '\bgoogle\s+imagen\b']
+    context_patterns: ['\bimagen\b']
+    released: 2022-05
+  - id: nano_banana
+    name: Nano Banana (Gemini image)
+    vendor: Google
+    kind: image
+    patterns: ['\bnano[-‑ ]banana(?:\s+pro)?\b']
+    released: 2025-08
+  - id: veo
+    name: Veo
+    vendor: Google
+    kind: video
+    patterns: ['\bgoogle\s+veo\b', '\bveo[-‑ ]?[23]\b']
+    context_patterns: ['\bveo\b']
+    released: 2024-05
+
+  # ------------------------------------------------------------- Microsoft
+  - id: github_copilot
+    name: GitHub Copilot
+    vendor: Microsoft/GitHub
+    kind: code_assistant
+    patterns: ['\bgithub\s+copilot\b']
+    released: 2021-06
+  - id: microsoft_copilot
+    name: Microsoft Copilot / Bing Chat
+    vendor: Microsoft
+    kind: chatbot
+    patterns: ['\b(?:microsoft|ms|bing|m365|office\s+365|microsoft\s+365|windows)\s+copilot\b', '\bbing\s+(?:chat|ai)\b', '\bcopilot\s+\(microsoft']
+    context_patterns: ['\bcopilot\b']
+    usage_frame: true
+    released: 2023-02
+    notes: '"copilot" = aviation co-pilot / teamwork metaphor pre-2023; context-gated.'
+  - id: bing_image_creator
+    name: Bing Image Creator / Microsoft Designer
+    vendor: Microsoft
+    kind: image
+    patterns: ['\bbing\s+image\s+creator\b', '\bmicrosoft\s+designer\b']
+    released: 2023-03
+
+  # ------------------------------------------------------------------ Meta
+  - id: llama
+    name: Llama
+    vendor: Meta
+    kind: model
+    patterns: ['\bllama[-‑ ]?[234](?:\.\d)?\b', '\bcode\s?llama\b', '\bpmc[-‑ ]llama\b', '\bmeta\s+llama\b']
+    context_patterns: ['\bllama\b']
+    usage_frame: true
+    released: 2023-02
+    notes: 'The animal (llama antibodies / nanobodies) — context-gated.'
+  - id: meta_ai
+    name: Meta AI
+    vendor: Meta
+    kind: chatbot
+    patterns: ['\bmeta\s+ai\b']
+    usage_frame: true
+    released: 2023-09
+  - id: galactica
+    name: Galactica
+    vendor: Meta
+    kind: domain_model
+    context_patterns: ['\bgalactica\b']
+    released: 2022-11
+
+  # ------------------------------------------------------ other US/EU vendors
+  - id: grok
+    name: Grok
+    vendor: xAI
+    kind: chatbot
+    patterns: ['\bgrok[-‑ ]?[1-5](?:\.\d)?\b', '\bxai\s+grok\b']
+    context_patterns: ['\bgrok\b']
+    usage_frame: true
+    released: 2023-11
+  - id: mistral
+    name: Mistral / Le Chat
+    vendor: Mistral AI
+    kind: model
+    patterns: ['\bmistral\s+ai\b', '\bmixtral\b', '\bcodestral\b', '\bmistral[-‑ ](?:\d+b|large|medium|small|nemo)\b']
+    context_patterns: ['\bmistral\b', '\ble\s+chat\b']
+    usage_frame: true
+    released: 2023-09
+    notes: 'Mistral wind; "le chat" = French "the cat".'
+  - id: perplexity
+    name: Perplexity
+    vendor: Perplexity AI
+    kind: research_assistant
+    patterns: ['\bperplexity(?:\.ai|\s+ai|\s+pro)\b']
+    context_patterns: ['(?:(?<=used )|(?<=using )|(?<=with )|(?<=via )|(?<=and )|(?<=, )|(?<=\())(?-i:Perplexity)\b(?!\s+(?:of|score|values?|metric))']
+    usage_frame: true
+    released: 2022-12
+    notes: 'Bare "perplexity" is the language-model metric — context-gated.'
+  - id: huggingchat
+    name: HuggingChat
+    vendor: Hugging Face
+    kind: chatbot
+    patterns: ['\bhugging\s?chat\b']
+    released: 2023-04
+  - id: cohere
+    name: Cohere Command
+    vendor: Cohere
+    kind: model
+    patterns: ['\bcohere\s+command(?:[-‑ ]r\+?)?\b']
+    context_patterns: ['\bcohere\b']
+    released: 2022-11
+  - id: poe
+    name: Poe
+    vendor: Quora
+    kind: chatbot
+    context_patterns: ['\bpoe\b']
+    released: 2022-12
+  - id: jasper
+    name: Jasper AI
+    vendor: Jasper
+    kind: writing_assistant
+    patterns: ['\bjasper(?:\.ai|\s+ai)\b']
+    released: 2021
+  - id: copy_ai
+    name: Copy.ai
+    vendor: Copy.ai
+    kind: writing_assistant
+    patterns: ['\bcopy\.ai\b']
+    released: 2020
+
+  # ---------------------------------------------------- Chinese ecosystem
+  - id: deepseek
+    name: DeepSeek
+    vendor: DeepSeek
+    kind: chatbot
+    patterns: ['\bdeep\s?seek(?:[-‑ ](?:r1|v\d(?:\.\d)?|coder|chat))*\b']
+    released: 2023-11
+  - id: qwen
+    name: Qwen / Tongyi Qianwen
+    vendor: Alibaba
+    kind: model
+    patterns: ['\bqwen(?:[-‑ ]?\d(?:\.\d)?)?(?:[-‑ ](?:max|plus|turbo|vl|coder|\d+b))*\b', '\btongyi\s+qianwen\b']
+    context_patterns: ['\btongyi\b']
+    released: 2023-04
+  - id: ernie_bot
+    name: ERNIE Bot / Wenxin Yiyan
+    vendor: Baidu
+    kind: chatbot
+    patterns: ['\bernie\s+bot\b', '\bernie[-‑ ]?(?:4\.0|4\.5|x1|3\.5)\b', '\bwenxin\s+yiyan\b']
+    released: 2023-03
+    notes: 'Bare "ERNIE" (2019 BERT variant) is not matched.'
+  - id: kimi
+    name: Kimi
+    vendor: Moonshot AI
+    kind: chatbot
+    patterns: ['\bkimi[-‑ ]k\d(?:\.\d)?\b', '\bmoonshot\s+ai\b', '\bkimi\.ai\b']
+    context_patterns: ['\bkimi\b']
+    usage_frame: true
+    released: 2023-10
+  - id: doubao
+    name: Doubao
+    vendor: ByteDance
+    kind: chatbot
+    patterns: ['\bdoubao\b']
+    released: 2023-08
+  - id: chatglm
+    name: ChatGLM / GLM-4
+    vendor: Zhipu AI
+    kind: model
+    patterns: ['\bchat\s?glm\d?\b', '\bglm[-‑ ]4(?:\.\d)?(?:v)?\b', '\bzhipu(?:\s+ai)?\b', '\bzhipu\s?qingyan\b']
+    released: 2023-03
+    notes: 'Bare "GLM" = generalized linear model — never matched alone.'
+  - id: spark_iflytek
+    name: iFlytek Spark
+    vendor: iFlytek
+    kind: chatbot
+    patterns: ['\biflytek\s+spark\b', '\bspark\s?desk\b', '\biflytek\s+xinghuo\b', '\bxinghuo\s+(?:spark|large\s+model|cognitive)']
+    released: 2023-05
+  - id: hunyuan
+    name: Hunyuan
+    vendor: Tencent
+    kind: model
+    patterns: ['\bhunyuan\b']
+    released: 2023-09
+  - id: baichuan
+    name: Baichuan
+    vendor: Baichuan AI
+    kind: model
+    patterns: ['\bbaichuan[-‐ ]?(?:\d|m\d|chat\b|inc\b|ai\b|intelligen\w*|llms?\b|models?\b|large\s+language)']
+    context_patterns: ['\bbaichuan\b(?![-‐ ]?(?:\d|m\d|chat|inc\b|ai\b|intelligen|llm|model|large))(?!\s+(?:wang|li|zhang|liu|chen|yang|huang|zhao|wu|zhou|xu|sun|ma|zhu|hu|guo|he|lin|luo|gao|zheng|liang|xie|song|tang|han|feng|deng|cao|peng|zeng|xiao|tian|dong|pan|yuan|cai|jiang|yu|du|ye|cheng|wei|su|lu|ding|ren|shen|yao|jin|resource|recovery|technolog\w*|biolog\w*|kanze|baile|fellowships?|and\s+longyun|co\b|ltd|pharma\w*|group|industr\w*))']
+    released: 2023-06
+    notes: 'Bare "Baichuan" is also a given name ("Baichuan Wang"), company and fellowship name — context-gated; model forms (Baichuan2-13B, Baichuan-M2, Baichuan Inc) are strong.'
+  - id: minimax
+    name: MiniMax
+    vendor: MiniMax
+    kind: model
+    patterns: ['\bminimax[-‑ ](?:m\d|text|abab)\b', '\bhailuo\b']
+    released: 2023
+    notes: 'Bare "minimax" is the algorithm/estimator — only product forms matched.'
+
+  # ---------------------------------------- writing / editing / translation
+  - id: grammarly
+    name: Grammarly
+    vendor: Grammarly
+    kind: writing_assistant
+    generative: partial
+    patterns: ['\bgrammarly(?:\s?go|\s+premium|\s+pro)?\b']
+    released: 2009
+    notes: 'Generative features (GrammarlyGO) from 2023-04; classic grammar checking before.'
+  - id: quillbot
+    name: QuillBot
+    vendor: QuillBot (Learneo)
+    kind: writing_assistant
+    patterns: ['\bquill\s?bot\b']
+    released: 2017
+  - id: wordtune
+    name: Wordtune
+    vendor: AI21 Labs
+    kind: writing_assistant
+    patterns: ['\bwordtune\b']
+    released: 2020-10
+  - id: paperpal
+    name: Paperpal
+    vendor: Cactus
+    kind: writing_assistant
+    patterns: ['\bpaperpal\b']
+    released: 2021
+  - id: writefull
+    name: Writefull
+    vendor: Writefull
+    kind: writing_assistant
+    patterns: ['\bwritefull\b']
+    released: 2016
+  - id: trinka
+    name: Trinka
+    vendor: Crimson
+    kind: writing_assistant
+    patterns: ['\btrinka(?:\s+ai|\.ai)\b', '\btrinka\s+(?:grammar|writing|language)']
+    context_patterns: ['\btrinka\b']
+    released: 2020
+  - id: wordvice
+    name: Wordvice AI
+    vendor: Wordvice
+    kind: writing_assistant
+    patterns: ['\bwordvice\b']
+    released: 2023
+  - id: jenni
+    name: Jenni AI
+    vendor: Jenni
+    kind: writing_assistant
+    patterns: ['\bjenni(?:\.ai|\s+ai)\b']
+    released: 2022
+  - id: curie_aje
+    name: Curie (AJE / Springer Nature)
+    vendor: Springer Nature
+    kind: writing_assistant
+    patterns: ['\baje\s+(?:digital\s+editing|curie)\b', '\bcurie\s+\((?:aje|springer)']
+    context_patterns: ['\bcurie\b(?<![-‐‑–]curie)(?<!marie\scurie)(?!\s+(?:institute|actions?|fellowships?|grants?|programme|program|university|cancer))']
+    released: 2023
+    notes: 'Bare "Curie" = person / unit / "Marie Skłodowska-Curie" EU fellowships — context-gated and excluded after a hyphen or "Marie".'
+  - id: prowritingaid
+    name: ProWritingAid
+    vendor: ProWritingAid
+    kind: writing_assistant
+    generative: partial
+    patterns: ['\bpro\s?writing\s?aid\b']
+    released: 2012
+  - id: languagetool
+    name: LanguageTool
+    vendor: LanguageTooler
+    kind: writing_assistant
+    generative: partial
+    context_patterns: ['\blanguage\s?tool\b(?!s)']
+    released: 2005
+  - id: hemingway
+    name: Hemingway Editor
+    vendor: Hemingway
+    kind: writing_assistant
+    generative: partial
+    patterns: ['\bhemingway\s+(?:editor|app)\b']
+    released: 2013
+  - id: microsoft_editor
+    name: Microsoft Editor
+    vendor: Microsoft
+    kind: writing_assistant
+    generative: partial
+    patterns: ['\bmicrosoft\s+editor\b']
+    released: 2020
+  - id: deepl
+    name: DeepL
+    vendor: DeepL
+    kind: translation
+    generative: partial
+    patterns: ['\bdeepl(?:\s+(?:write|translator|pro))?\b']
+    released: 2017-08
+    notes: 'Neural MT (DeepL Write, generative, from 2023).'
+  - id: google_translate
+    name: Google Translate
+    vendor: Google
+    kind: translation
+    generative: false
+    patterns: ['\bgoogle\s+translat(?:e|or|ion)\b']
+    released: 2006
+  - id: notion_ai
+    name: Notion AI
+    vendor: Notion
+    kind: productivity
+    patterns: ['\bnotion\s+ai\b']
+    released: 2023-02
+
+  # ------------------------------------------------- research assistants
+  - id: elicit
+    name: Elicit
+    vendor: Elicit (Ought)
+    kind: research_assistant
+    patterns: ['\belicit(?:\.org|\.com|\s+ai)\b', '\belicit\s+\((?:ought|elicit)']
+    released: 2021
+    notes: 'Bare "elicit" is an ordinary verb — only product forms matched.'
+  - id: consensus
+    name: Consensus
+    vendor: Consensus
+    kind: research_assistant
+    patterns: ['\bconsensus(?:\.app|\s+ai|\s+gpt)\b']
+    released: 2022
+    notes: 'Bare "consensus" is an ordinary word — only product forms matched.'
+  - id: scispace
+    name: SciSpace
+    vendor: SciSpace (Typeset)
+    kind: research_assistant
+    patterns: ['\bscispace\b', '\btypeset\.io\b']
+    released: 2022
+  - id: scite
+    name: scite / Scite Assistant
+    vendor: scite (Research Solutions)
+    kind: research_assistant
+    patterns: ['\bscite(?:\.ai|\s+assistant)?\b']
+    released: 2018
+  - id: researchrabbit
+    name: ResearchRabbit
+    vendor: ResearchRabbit
+    kind: research_assistant
+    generative: false
+    patterns: ['\bresearch\s?rabbit\b']
+    released: 2021
+  - id: scholarcy
+    name: Scholarcy
+    vendor: Scholarcy
+    kind: research_assistant
+    patterns: ['\bscholarcy\b']
+    released: 2019
+  - id: chatpdf
+    name: ChatPDF / Humata
+    vendor: various
+    kind: research_assistant
+    patterns: ['\bchat\s?pdf\b', '\bhumata(?:\.ai)?\b']
+    released: 2023
+  - id: iris_ai
+    name: Iris.ai
+    vendor: Iris.ai
+    kind: research_assistant
+    patterns: ['\biris\.ai\b']
+    released: 2016
+  - id: undermind
+    name: Undermind
+    vendor: Undermind
+    kind: research_assistant
+    patterns: ['\bundermind\.ai\b']
+    context_patterns: ['\bundermind\b']
+    released: 2024
+  - id: paperguide
+    name: Paperguide
+    vendor: Paperguide
+    kind: research_assistant
+    patterns: ['\bpaperguide\b']
+    released: 2023
+  - id: openevidence
+    name: OpenEvidence
+    vendor: OpenEvidence
+    kind: research_assistant
+    patterns: ['\bopen\s?evidence\b']
+    released: 2023
+  - id: scholar_gpt
+    name: Scholar GPT / ScholarAI
+    vendor: various
+    kind: research_assistant
+    patterns: ['\bscholar\s?gpt\b', '\bscholar\s?ai\b']
+    released: 2023
+
+  # ---------------------------------------------------- coding assistants
+  - id: cursor
+    name: Cursor
+    vendor: Anysphere
+    kind: code_assistant
+    patterns: ['\bcursor\s+(?:ai|ide|editor)\b']
+    context_patterns: ['\bcursor\b']
+    released: 2023-03
+  - id: windsurf
+    name: Windsurf / Codeium
+    vendor: Codeium
+    kind: code_assistant
+    patterns: ['\bcodeium\b', '\bwindsurf\s+(?:ide|editor)\b']
+    released: 2022-10
+  - id: tabnine
+    name: Tabnine
+    vendor: Tabnine
+    kind: code_assistant
+    patterns: ['\btab\s?nine\b']
+    released: 2018
+  - id: amazon_q
+    name: Amazon CodeWhisperer / Q
+    vendor: Amazon
+    kind: code_assistant
+    patterns: ['\b(?:amazon\s+)?codewhisperer\b', '\bamazon\s+q(?:\s+developer)?\b']
+    released: 2022-06
+  - id: gemini_code_assist
+    name: Gemini Code Assist
+    vendor: Google
+    kind: code_assistant
+    patterns: ['\bgemini\s+code\s+assist\b', '\bjules\b(?=.{0,40}\bgoogle\b)']
+    released: 2024-04
+
+  # ---------------------------------------------- image / video / audio
+  - id: midjourney
+    name: Midjourney
+    vendor: Midjourney
+    kind: image
+    patterns: ['\bmid\s?journey\b']
+    released: 2022-07
+  - id: stable_diffusion
+    name: Stable Diffusion
+    vendor: Stability AI
+    kind: image
+    patterns: ['\bstable\s+diffusion\s+(?:xl|\d(?:\.\d)?)\b', '\bsdxl\b', '\bstability\s+ai\b', '\bdreamstudio\b']
+    context_patterns: ['\bstable\s+diffusion\b']
+    released: 2022-08
+    notes: '"stable diffusion" is also a physics/chemistry phrase — context-gated.'
+  - id: adobe_firefly
+    name: Adobe Firefly
+    vendor: Adobe
+    kind: image
+    patterns: ['\badobe\s+firefly\b', '\bgenerative\s+fill\b']
+    context_patterns: ['\bfirefly\b']
+    released: 2023-03
+    notes: 'Bare "firefly" = the insect / luciferase — context-gated.'
+  - id: ideogram
+    name: Ideogram
+    vendor: Ideogram
+    kind: image
+    patterns: ['\bideogram(?:\.ai|\s+ai)\b']
+    released: 2023-08
+  - id: leonardo_ai
+    name: Leonardo.Ai
+    vendor: Leonardo
+    kind: image
+    patterns: ['\bleonardo(?:\.ai|\s+ai)\b']
+    released: 2022-12
+  - id: flux
+    name: FLUX (Black Forest Labs)
+    vendor: Black Forest Labs
+    kind: image
+    patterns: ['\bflux\.\d(?:[-‑ ](?:dev|pro|schnell|kontext))?\b', '\bblack\s+forest\s+labs\b']
+    released: 2024-08
+  - id: canva_ai
+    name: Canva (Magic Studio)
+    vendor: Canva
+    kind: image
+    patterns: ['\bcanva\s+(?:magic|ai|text\s+to\s+image)\w*\b']
+    context_patterns: ['\bmagic\s+(?:media|write|design)\b']
+    released: 2022-12
+  - id: craiyon
+    name: Craiyon / NightCafe
+    vendor: various
+    kind: image
+    patterns: ['\bcraiyon\b', '\bnightcafe\b', '\bdall[-‑ ]?e\s+mini\b']
+    released: 2022-06
+  - id: runway
+    name: Runway
+    vendor: Runway
+    kind: video
+    patterns: ['\brunway\s?ml\b', '\brunway\s+gen[-‑ ]?\d\b']
+    released: 2023-03
+  - id: synthesia
+    name: Synthesia / HeyGen
+    vendor: various
+    kind: video
+    patterns: ['\bsynthesia\b', '\bheygen\b']
+    released: 2017
+  - id: elevenlabs
+    name: ElevenLabs
+    vendor: ElevenLabs
+    kind: audio
+    patterns: ['\beleven\s?labs\b']
+    released: 2023-01
+  - id: otter_ai
+    name: Otter.ai
+    vendor: Otter.ai
+    kind: audio
+    generative: partial
+    patterns: ['\botter(?:\.ai|\s+ai)\b']
+    released: 2018
+
+  # --------------------------------------------------- domain / open models
+  - id: biogpt
+    name: BioGPT / BioMedLM
+    vendor: Microsoft / Stanford
+    kind: domain_model
+    patterns: ['\bbio\s?gpt\b', '\bbiomedlm\b', '\bpubmedgpt\b']
+    released: 2022-09
+  - id: open_models_misc
+    name: other open-weight LLM (Vicuna/Falcon/BLOOM/OLMo/Dolly)
+    vendor: various
+    kind: model
+    patterns: ['\bvicuna[-‑ ]?\d', '\bfalcon[-‑ ]?\d+b\b', '\bbloomz?[-‑ ]?\d+b\b', '\bolmo[-‑ ]?\d\b', '\bdolly\s+v?2\b']
+    released: 2023
