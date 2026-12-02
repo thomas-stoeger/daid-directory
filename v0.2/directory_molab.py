@@ -4,6 +4,7 @@
 #     "marimo>=0.23",
 #     "plotly>=6",
 #     "polars>=1.0",
+#     "pyarrow; sys_platform == 'emscripten'",
 # ]
 # ///
 """Directory of GenAI disclosures (DAID), release v0.2: the notebook to share.
@@ -14,7 +15,8 @@ public, license-redacted files written by ``daid export`` (release/<run>/data an
 They are taken from the folder named by the environment variable DAID_DATA, else from the
 notebook's folder, else from the public copy at BASE_URL: on a server polars fetches the URL with
 its own reader; in the browser (WebAssembly, molab's ``/wasm`` link) Pyodide's ``pyfetch`` gets the
-bytes, since sockets are not available there.
+bytes, since sockets are not available there, and polars reads parquet through pyarrow (its own
+parquet reader is not in the browser build).
 
 Statement text is shown only where the article's license permits sharing an excerpt. The release
 already leaves it out elsewhere; this notebook checks ``text_shareable`` again.
@@ -80,8 +82,16 @@ async def _(Path, io, mo, os, pl, sys):
             raise OSError(f"HTTP {response.status} for {name}")
         return read(io.BytesIO(await response.bytes()))
 
+    async def _parquet_reader():
+        if sys.platform != "emscripten":
+            return pl.read_parquet
+        import micropip  # the browser's polars reads parquet only through pyarrow
+
+        await micropip.install("pyarrow")
+        return lambda source: pl.read_parquet(source, use_pyarrow=True)
+
     try:
-        disc = await _table("disclosures.parquet", pl.scan_parquet, pl.read_parquet)
+        disc = await _table("disclosures.parquet", pl.scan_parquet, await _parquet_reader())
         den = await _table("denominators.csv", pl.scan_csv, pl.read_csv)
         den_pub = await _table("denominators_publishers.csv", pl.scan_csv, pl.read_csv)
         _tools = await _table("tools.csv", pl.scan_csv, pl.read_csv)
