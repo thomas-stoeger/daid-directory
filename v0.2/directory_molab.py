@@ -30,14 +30,14 @@ __generated_with = "0.23.14"
 app = marimo.App(width="medium", app_title="Directory of GenAI disclosures")
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _():
     import marimo as mo
 
     return (mo,)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _():
     import html
     import io
@@ -51,7 +51,7 @@ def _():
     return Path, go, html, io, os, pl, sys
 
 
-@app.cell
+@app.cell(hide_code=True)
 async def _(Path, io, mo, os, pl, sys):
     BASE_URL = "https://raw.githubusercontent.com/thomas-stoeger/daid-directory/main/v0.2/"
     SNAPSHOT = "12 June 2026"
@@ -109,7 +109,7 @@ async def _(Path, io, mo, os, pl, sys):
     return BASE_URL, SNAPSHOT, TOOL_NAMES, VOCABULARY_VERSION, den, den_pub, disc
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(go):
     STATES = {
         "used": "discloses a use",
@@ -165,7 +165,7 @@ def _(go):
     return COLORS, LIGHT, MUTE, PURPOSES, STATES, WHERE, hbars, style
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(SNAPSHOT, den, disc, mo, pl):
     _n = disc.height
     _count = dict(disc.group_by("polarity").len().iter_rows())
@@ -203,7 +203,7 @@ journal that does not ask for one.
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(den_pub, mo, pl):
     _recent = (den_pub.filter(pl.col("year").is_between(2025, 2026))
                .group_by("publisher_group").agg(pl.col("articles").sum())
@@ -214,7 +214,7 @@ def _(den_pub, mo, pl):
     return BIG_PUBLISHERS, trend_publisher
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(COLORS, den, den_pub, go, mo, pl, style, trend_publisher):
     if trend_publisher.value == "all publishers":
         _d = den.group_by("year").agg(pl.col("articles", "disclosures", "use", "no_use").sum())
@@ -250,7 +250,7 @@ def _(COLORS, den, den_pub, go, mo, pl, style, trend_publisher):
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(BIG_PUBLISHERS, COLORS, LIGHT, den_pub, go, mo, pl, style):
     _p = (den_pub.filter(pl.col("year").is_between(2025, 2026)
                          & pl.col("publisher_group").is_in(BIG_PUBLISHERS))
@@ -286,7 +286,7 @@ def _(BIG_PUBLISHERS, COLORS, LIGHT, den_pub, go, mo, pl, style):
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(PURPOSES, STATES, TOOL_NAMES, WHERE, disc, mo, pl):
     def _options(column, minimum=1, names=None):
         _counts = (disc.select(pl.col(column).explode() if disc.schema[column] == pl.List(pl.String)
@@ -316,7 +316,7 @@ def _(PURPOSES, STATES, TOOL_NAMES, WHERE, disc, mo, pl):
             f_years)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(f_country, f_field, f_publisher, f_purpose, f_state, f_text, f_tool, f_where, f_years,
       mo):
     mo.vstack([
@@ -329,7 +329,7 @@ def _(f_country, f_field, f_publisher, f_purpose, f_state, f_text, f_tool, f_whe
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(disc, f_country, f_field, f_publisher, f_purpose, f_state, f_text, f_tool, f_where,
       f_years, pl):
     def _any_of(column, values):
@@ -356,7 +356,7 @@ def _(disc, f_country, f_field, f_publisher, f_purpose, f_state, f_text, f_tool,
     return (selected,)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(COLORS, MUTE, PURPOSES, STATES, TOOL_NAMES, WHERE, go, hbars, mo, pl, selected, style):
     def _top(column, names, n=12, uses_only=True):
         _d = selected.filter(pl.col("polarity").is_in(["used", "mixed"])) if uses_only else selected
@@ -401,7 +401,7 @@ def _(COLORS, MUTE, PURPOSES, STATES, TOOL_NAMES, WHERE, go, hbars, mo, pl, sele
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(PURPOSES, STATES, TOOL_NAMES, WHERE, mo, pl, selected):
     def _names(column, names):
         return pl.col(column).list.eval(pl.element().replace(names)).list.join(", ")
@@ -425,7 +425,7 @@ def _(PURPOSES, STATES, TOOL_NAMES, WHERE, mo, pl, selected):
     return (table,)
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(disc, html, mo, pl, table):
     _chosen = table.value
     if _chosen is None or len(_chosen) == 0:
@@ -449,7 +449,7 @@ def _(disc, html, mo, pl, table):
     return
 
 
-@app.cell
+@app.cell(hide_code=True)
 def _(BASE_URL, VOCABULARY_VERSION, mo):
     mo.md(f"""
 ## About the data
