@@ -13,7 +13,7 @@ Runs on molab (https://molab.marimo.io) or in any marimo, without the daid packa
 public, license-redacted files written by ``daid export`` (release/<run>/data and provenance):
 ``disclosures.parquet``, ``denominators.csv``, ``denominators_publishers.csv``, ``tools.csv``.
 They are taken from the folder named by the environment variable DAID_DATA, else from the
-notebook's folder, else from the public copy at BASE_URL: on a server polars fetches the URL with
+notebook's folder (not in the browser), else from the public copy at BASE_URL: on a server polars fetches the URL with
 its own reader; in the browser (WebAssembly, molab's ``/wasm`` link) Pyodide's ``pyfetch`` gets the
 bytes, since sockets are not available there, and polars reads parquet through pyarrow (its own
 parquet reader is not in the browser build).
@@ -58,6 +58,8 @@ async def _(Path, io, mo, os, pl, sys):
 
     def _folders():
         yield os.environ.get("DAID_DATA")
+        if sys.platform == "emscripten":  # copies that a site mounts can be incomplete
+            return  # (marimo.app delivered a broken parquet file); download them instead
         try:
             yield mo.notebook_dir()
         except Exception:  # noqa: BLE001 - no notebook folder in some browser runtimes
